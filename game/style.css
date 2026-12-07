@@ -1,0 +1,223 @@
+/* The Last Light of Gull Rock — presentation. The scene is painted on canvas;
+   everything clickable is a DOM layer above it, so hotspots glow, the cursor
+   answers, and the inventory is always in reach. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1220;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+#stage {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.8);
+  background: #16233f;
+}
+
+#scene { position: absolute; inset: 0; display: block; }
+#hotspots { position: absolute; inset: 0; pointer-events: none; }
+
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.hotspot-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 210, 122, 0.95);
+  background: rgba(255, 210, 122, 0.25);
+  box-shadow: 0 0 14px rgba(255, 210, 122, 0.8);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+.hotspot-tag {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 18px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 14px;
+  font-style: italic;
+  color: #fff3d0;
+  background: rgba(20, 20, 40, 0.78);
+  border: 1px solid rgba(255, 210, 122, 0.5);
+  border-radius: 12px;
+  padding: 3px 10px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.hotspot:hover .hotspot-tag, .hotspot:focus-visible .hotspot-tag { opacity: 1; }
+.hotspot:hover .hotspot-dot { background: rgba(255, 210, 122, 0.55); }
+.hotspot:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+
+#topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px 18px;
+  pointer-events: none;
+}
+.title-block h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  color: #fff3d0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+#scene-name {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-style: italic;
+  color: #ffd27a;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.top-buttons { display: flex; gap: 8px; pointer-events: auto; }
+.top-buttons button, #help-close, #play-again {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  color: #fff3d0;
+  background: rgba(20, 20, 40, 0.75);
+  border: 1px solid rgba(255, 210, 122, 0.6);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.top-buttons button:hover, #help-close:hover, #play-again:hover { background: rgba(255, 210, 122, 0.3); }
+
+#tooltip {
+  position: absolute;
+  left: 50%;
+  top: 108px;
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-style: italic;
+  color: #fff3d0;
+  background: rgba(20, 20, 40, 0.82);
+  border-radius: 12px;
+  padding: 5px 14px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+#tooltip.show { opacity: 1; }
+
+#bottombar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 10px 18px 12px;
+  background: linear-gradient(transparent, rgba(10, 12, 26, 0.88) 30%);
+}
+#dialogue {
+  min-height: 44px;
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #fff3d0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+#dialogue.flash { animation: line-in 0.35s ease-out; }
+@keyframes line-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+#inventory {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 6px 10px;
+  background: rgba(20, 20, 40, 0.72);
+  border: 1px solid rgba(255, 210, 122, 0.45);
+  border-radius: 10px;
+}
+.inv-empty { color: #c9c2ae; font-style: italic; font-size: 15px; }
+.inv-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  color: #fff3d0;
+  background: rgba(255, 210, 122, 0.12);
+  border: 1px solid rgba(255, 210, 122, 0.35);
+  border-radius: 8px;
+  padding: 6px 12px 6px 8px;
+  cursor: pointer;
+}
+.inv-item svg { width: 30px; height: 30px; }
+.inv-item:hover { background: rgba(255, 210, 122, 0.28); }
+.inv-item.selected {
+  background: rgba(255, 210, 122, 0.45);
+  border-color: #ffd27a;
+  box-shadow: 0 0 12px rgba(255, 210, 122, 0.7);
+}
+#howto {
+  margin: 7px 0 0;
+  font-size: 13px;
+  font-style: italic;
+  color: #b8ad9a;
+}
+
+#help-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 560px;
+  padding: 26px 30px;
+  background: rgba(16, 20, 38, 0.96);
+  border: 1px solid rgba(255, 210, 122, 0.6);
+  border-radius: 14px;
+  color: #f2ead8;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  z-index: 5;
+}
+#help-card h2 { margin: 0 0 10px; color: #ffd27a; font-size: 26px; }
+#help-card p, #help-card li { font-size: 16px; line-height: 1.55; }
+#help-card ul { padding-left: 20px; }
+
+#ending {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(20, 16, 40, 0.45);
+  z-index: 4;
+}
+#stage.won #hotspots, #stage.won #tooltip { display: none; }
+#stage.won #bottombar, #stage.won #scene-name { visibility: hidden; }
+#ending.show { display: flex; }
+#ending h2 { margin: 0; font-size: 46px; color: #fff3d0; text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9); }
+#ending p { max-width: 640px; font-size: 19px; line-height: 1.5; color: #f2ead8; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9); }
+#play-again { font-size: 18px; padding: 10px 26px; margin-top: 8px; }
+
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#selftest {
+  position: absolute; left: 0; top: 0; z-index: 9;
+  background: #fff; color: #000; font-size: 10px; margin: 0; padding: 4px;
+  max-width: 500px; max-height: 200px; overflow: auto;
+}
